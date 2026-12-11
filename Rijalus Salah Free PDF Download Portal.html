@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>রিজালুস সালাহ (Rijalus Salah) — ফ্রি PDF ডাউনলোড</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Hind Siliguri, Noto Serif Bengali & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    
+    <!-- html2canvas & jsPDF for crisp Bengali Unicode A4 PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        emeraldDeep: '#0B3B2C',
+                        emeraldDark: '#07271D',
+                        emeraldMid: '#12543F',
+                        goldWarm: '#C59B27',
+                        goldLight: '#E5C66B',
+                        creamSoft: '#FAF8F2',
+                        creamDark: '#F0ECE1',
+                    },
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                        serifBn: ['"Noto Serif Bengali"', 'serif'],
+                        serifEn: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle Islamic Geometric Background Pattern */
+        .islamic-pattern {
+            background-color: #0B3B2C;
+            background-image: radial-gradient(rgba(197, 155, 39, 0.14) 1.5px, transparent 1.5px),
+                              radial-gradient(rgba(197, 155, 39, 0.08) 1.5px, #0B3B2C 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Pulse Glow for Primary CTA */
+        @keyframes pulseGold {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(197, 155, 39, 0.55);
+            }
+            50% {
+                box-shadow: 0 0 0 12px rgba(197, 155, 39, 0);
+            }
+        }
+        .cta-glow {
+            animation: pulseGold 2.6s infinite;
+        }
+
+        /* Exact A4 Print Sheet Styling (Black & White High Contrast) */
+        .a4-sheet {
+            width: 794px; /* Standard A4 width at 96 DPI */
+            min-height: 1123px; /* Standard A4 height at 96 DPI */
+            background: #FFFFFF;
+            color: #000000;
+            font-family: 'Noto Serif Bengali', 'Hind Siliguri', serif;
+            box-sizing: border-box;
+            padding: 28px 34px;
+            position: relative;
+        }
+
+        .a4-outer-border {
+            border: 2.5px solid #000000;
+            padding: 4px;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .a4-inner-border {
+            border: 1px solid #000000;
+            padding: 16px 20px;
+            height: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Responsive Preview Wrapper on Mobile */
+        .preview-scroll-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Print Media Query for Direct Browser Print */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-a4-sheet, #printable-a4-sheet * {
+                visibility: visible;
+            }
+            #printable-a4-sheet {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                padding: 8mm;
+                box-shadow: none !important;
+                transform: none !important;
+            }
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-creamSoft text-gray-800 font-sans antialiased selection:bg-goldWarm selection:text-white">
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 transform -translate-y-32 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-emeraldDark text-white border-l-4 border-goldWarm rounded-xl shadow-2xl p-4 flex items-start gap-3">
+            <div class="bg-goldWarm/20 text-goldLight p-2 rounded-lg shrink-0 mt-0.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <div>
+                <h4 id="toast-title" class="font-bold text-base text-goldLight">আলহামদুলিল্লাহ!</h4>
+                <p id="toast-message" class="text-sm text-gray-100 mt-0.5">আপনার ফ্রি PDF ডাউনলোড শুরু হয়েছে...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-emeraldDark/95 backdrop-blur-md border-b border-goldWarm/20 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-goldWarm/15 border border-goldWarm/40 flex items-center justify-center text-goldLight">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3L2 9l10 6 10-6-10-6zM2 17l10 6 10-6M2 13l10 6 10-6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-white font-bold text-lg tracking-wide block leading-none">রিজালুস সালাহ</span>
+                    <span class="text-goldLight text-xs font-serifEn tracking-wider">Rijalus Salah • Free Portal</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="copyPageLink()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-creamSoft text-xs sm:text-sm font-medium transition flex items-center gap-1.5 border border-white/10">
+                    <svg class="w-4 h-4 text-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">শেয়ার লিংক</span>
+                </button>
+                <button onclick="generateAndDownloadPDF()" class="px-3.5 py-2 rounded-xl bg-goldWarm hover:bg-goldLight text-emeraldDark font-bold text-xs sm:text-sm transition shadow-md flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>ফ্রি PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="islamic-pattern text-white relative overflow-hidden pt-10 pb-16 sm:pt-16 sm:pb-24 px-4">
+        <!-- Decorative Top & Bottom Gold Borders -->
+        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-goldWarm to-transparent"></div>
+        
+        <div class="max-w-4xl mx-auto text-center relative z-10">
+            <!-- Bismillah Header -->
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 border border-goldWarm/40 text-goldLight text-sm sm:text-base font-serifBn mb-6 shadow-inner">
+                <span>❖</span>
+                <span>বিসমিল্লাহির রাহমানির রাহীম</span>
+                <span>❖</span>
+            </div>
+
+            <!-- Main Title -->
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white leading-tight">
+                রিজালুস সালাহ
+                <span class="block sm:inline text-goldLight font-serifEn font-semibold mt-1 sm:mt-0">(Rijalus Salah)</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="mt-4 sm:mt-6 text-base sm:text-xl text-creamSoft/90 max-w-2xl mx-auto leading-relaxed font-normal">
+                নিয়মিত নামাজ ও জামাতে উপস্থিতির তালিকা ও যোগাযোগ ফরমেট — 
+                <span class="text-goldLight font-semibold underline decoration-goldWarm/60 underline-offset-4">সম্পূর্ণ ফ্রি প্রিন্টেবল PDF</span>
+            </p>
+
+            <!-- Inspirational Tagline -->
+            <p class="mt-3 text-sm sm:text-base text-emerald-100/80 max-w-xl mx-auto italic">
+                “অনেক ট্রেন্ড ফলো করেছি—আসুন এবার একটা ইসলামি ট্রেন্ড ফলো করি। ইনশাআল্লাহ”
+            </p>
+
+            <!-- Primary Download CTA Button -->
+            <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button id="hero-download-btn" onclick="generateAndDownloadPDF()" class="cta-glow w-full sm:w-auto px-7 sm:px-9 py-4 sm:py-4.5 rounded-2xl bg-gradient-to-r from-goldWarm via-goldLight to-goldWarm text-emeraldDark font-bold text-lg sm:text-xl shadow-2xl hover:scale-[1.02] active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-3 cursor-pointer border-2 border-white/30">
+                    <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Rijalus Salat Pdf Download করুন</span>
+                </button>
+
+                <button onclick="directPrintSheet()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base sm:text-lg border border-white/25 transition flex items-center justify-center gap-2.5 cursor-pointer">
+                    <svg class="w-5 h-5 text-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                    </svg>
+                    <span>সরাসরি প্রিন্ট করুন</span>
+                </button>
+            </div>
+
+            <!-- Trust / Feature Badges -->
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-xs sm:text-sm text-emerald-100/90">
+                <span class="flex items-center gap-1.5 bg-emeraldDark/60 px-3.5 py-1.5 rounded-full border border-goldWarm/25">
+                    <span class="text-goldLight">✓</span> ১০০% ফ্রি (সাদাকায়ে জারিয়াহ)
+                </span>
+                <span class="flex items-center gap-1.5 bg-emeraldDark/60 px-3.5 py-1.5 rounded-full border border-goldWarm/25">
+                    <span class="text-goldLight">✓</span> A4 সাদাকালো প্রিন্ট-রেডি
+                </span>
+                <span class="flex items-center gap-1.5 bg-emeraldDark/60 px-3.5 py-1.5 rounded-full border border-goldWarm/25">
+                    <span class="text-goldLight">✓</span> ২০ জনের পরিচ্ছন্ন তালিকা ছক
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Cards Section -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 -mt-8 relative z-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Card 1 -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-creamDark flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-emeraldDeep">A4 প্রিন্ট-রেডি ডিজাইন</h3>
+                    <p class="text-sm text-gray-600 mt-1 leading-relaxed">সাদাকালো লেজার বা ইনকজেট প্রিন্টারে ঝকঝকে ও স্পষ্ট প্রিন্ট আসার জন্য হাই-কনট্রাস্ট ডিজাইন।</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-creamDark flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-goldWarm/15 text-goldWarm flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-emeraldDeep">সবার জন্য সম্পূর্ণ ফ্রি</h3>
+                    <p class="text-sm text-gray-600 mt-1 leading-relaxed">কোনো লগইন বা ঝামেলা ছাড়াই এক ক্লিকে সরাসরি ফ্রি PDF ডাউনলোড করুন এবং মসজিদ বা মহল্লায় ব্যবহার করুন।</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg border border-creamDark flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-lg text-emeraldDeep">কাস্টমাইজ ও শেয়ার সুবিধা</h3>
+                    <p class="text-sm text-gray-600 mt-1 leading-relaxed">চাইলে ডাউনলোডের আগেই আপনার এলাকা বা মসজিদের নাম বসিয়ে কাস্টম PDF তৈরি করে নিতে পারবেন।</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Customizer & Live A4 Preview Section -->
+    <section id="preview-section" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep font-semibold text-xs sm:text-sm mb-2">
+                লাইভ ফরমেট প্রিভিউ (A4 প্রিন্ট ভিউ)
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-emeraldDeep">ডাউনলোডের আগে ফরমেটটি দেখে নিন</h2>
+            <p class="text-sm sm:text-base text-gray-600 mt-2">
+                নিচের বক্সে চাইলে আপনার এলাকা বা মসজিদের নাম লিখে নিতে পারেন, অথবা সরাসরি খালি ফরমেটটি ডাউনলোড করতে পারেন।
+            </p>
+        </div>
+
+        <!-- Optional Quick Customizer Bar -->
+        <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-md border border-creamDark mb-8 max-w-4xl mx-auto">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-bold text-emeraldDeep text-base sm:text-lg flex items-center gap-2">
+                    <svg class="w-5 h-5 text-goldWarm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    <span>ঐচ্ছিক: এলাকা বা মসজিদের নাম যুক্ত করুন (ফাঁকা রাখলে ডট লাইন থাকবে)</span>
+                </h3>
+                <button onclick="resetCustomFields()" class="text-xs text-gray-500 hover:text-emeraldDeep underline">রিসেট করুন</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">এলাকা / মহল্লা / গ্রাম</label>
+                    <input id="input-area" type="text" oninput="updateLivePreview()" placeholder="যেমন: উত্তর পাড়া, বগুড়া" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">ওয়ার্ড / ইউনিয়ন</label>
+                    <input id="input-ward" type="text" oninput="updateLivePreview()" placeholder="যেমন: ০৪ নং ওয়ার্ড" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">মসজিদের নাম</label>
+                    <input id="input-mosque" type="text" oninput="updateLivePreview()" placeholder="যেমন: বায়তুল আমান জামে মসজিদ" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">মাস / তারিখ</label>
+                    <input id="input-date" type="text" oninput="updateLivePreview()" placeholder="যেমন: ডিসেম্বর ২০২৬" class="w-full px-3 py-2 rounded-xl border border-gray-300 focus:border-emeraldDeep focus:ring-2 focus:ring-emeraldDeep/20 outline-none text-sm">
+                </div>
+            </div>
+        </div>
+
+        <!-- A4 Sheet Preview Container -->
+        <div class="bg-gray-200/80 p-3 sm:p-8 rounded-3xl border border-gray-300 shadow-inner">
+            <div class="preview-scroll-container flex justify-start lg:justify-center pb-2">
+                
+                <!-- Exact Printable A4 Sheet -->
+                <div id="printable-a4-sheet" class="a4-sheet shadow-2xl shrink-0">
+                    <div class="a4-outer-border">
+                        <div class="a4-inner-border">
+                            
+                            <!-- Top Section: Bismillah + Title Banner + Info Grid + Slogan -->
+                            <div>
+                                <!-- Bismillah -->
+                                <div class="text-center text-sm font-bold tracking-wide mb-2 text-black">
+                                    ❖ বিসমিল্লাহির রাহমানির রাহীম ❖
+                                </div>
+
+                                <!-- High Contrast Black Title Banner -->
+                                <div class="bg-black text-white text-center py-2.5 px-4 rounded-sm mb-3">
+                                    <h2 class="text-2xl font-bold tracking-wide leading-snug">
+                                        রিজালুস সালাহ <span class="font-serifEn font-semibold">(Rijalus Salah)</span>
+                                    </h2>
+                                    <p class="text-xs font-normal tracking-wide text-gray-100 mt-0.5">
+                                        নিয়মিত নামাজ ও জামাতে উপস্থিতির তালিকা ও যোগাযোগ ফরমেট
+                                    </p>
+                                </div>
+
+                                <!-- Metadata Box (Area, Ward, Mosque, Date) -->
+                                <table class="w-full border-collapse border border-black text-xs mb-2.5">
+                                    <tr>
+                                        <td class="border border-black px-2.5 py-1.5 w-[56%]">
+                                            <span class="font-bold">এলাকা / মহল্লা / গ্রামের নামঃ</span>
+                                            <span id="preview-area" class="ml-1 font-medium text-black">......................................................</span>
+                                        </td>
+                                        <td class="border border-black px-2.5 py-1.5 w-[44%]">
+                                            <span class="font-bold">ওয়ার্ড / ইউনিয়নঃ</span>
+                                            <span id="preview-ward" class="ml-1 font-medium text-black">......................................</span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="border border-black px-2.5 py-1.5">
+                                            <span class="font-bold">মসজিদের নাম (যদি থাকে)ঃ</span>
+                                            <span id="preview-mosque" class="ml-1 font-medium text-black">..................................................</span>
+                                        </td>
+                                        <td class="border border-black px-2.5 py-1.5">
+                                            <span class="font-bold">মাস / তারিখঃ</span>
+                                            <span id="preview-date" class="ml-1 font-medium text-black">......... / ......... / ২০২....</span>
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <!-- Slogan Box -->
+                                <div class="border border-black bg-gray-100 px-3 py-1.5 text-center text-xs font-semibold leading-snug mb-2.5">
+                                    “আসুন, আমরা এই ছোট্ট উদ্যোগের মাধ্যমে নিজেদের পরিবর্তনের শপথ নিই। অনেক ট্রেন্ড ফলো করেছি—আসুন এবার একটা ইসলামি ট্রেন্ড ফলো করি। ইনশাআল্লাহ”
+                                </div>
+                            </div>
+
+                            <!-- Middle Section: 20-Row Attendance & Contact Table -->
+                            <div class="my-auto">
+                                <table class="w-full border-collapse border border-black text-xs">
+                                    <thead>
+                                        <tr class="bg-black text-white">
+                                            <th class="border border-black py-1.5 px-2 w-[11%] text-center font-bold">ক্রঃ নংঃ</th>
+                                            <th class="border border-black py-1.5 px-3 w-[41%] text-center font-bold">নাম</th>
+                                            <th class="border border-black py-1.5 px-3 w-[28%] text-center font-bold">মোবাইল নাম্বার</th>
+                                            <th class="border border-black py-1.5 px-2 w-[20%] text-center font-bold">তারিখঃ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendance-table-body">
+                                        <!-- Rows 01 to 20 populated cleanly -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Bottom Section: Hadith Footer Box + Signature Lines -->
+                            <div class="mt-2.5">
+                                <!-- Hadith & Reflection Box -->
+                                <div class="border border-black bg-gray-50 px-3 py-2 text-center">
+                                    <p class="text-xs font-bold text-black">
+                                        “যে ব্যক্তি কোনো কল্যাণের পথ দেখায়, সেও তা পালনকারীর অনুরূপ সওয়াব পায়।” — (সহীহ মুসলিম)
+                                    </p>
+                                    <p class="text-[11px] leading-[1.45] text-gray-900 mt-1 text-justify">
+                                        নিয়মিত নামাজ আদায়ের আহ্বান জানানো এবং সাথীদের পরস্পরকে স্মরণ করিয়ে দেওয়া একটি মহৎ ও কল্যাণকর প্রচেষ্টা। এই তালিকার উদ্দেশ্য কেবল তথ্য সংগ্রহ নয়; বরং এলাকার সাথীদের মাঝে নিয়মিত যোগাযোগ, পারস্পরিক সহমর্মিতা এবং সালাতের প্রতি আন্তরিকতা গড়ে তোলা। আমাদের ছোট্ট এই উদ্যোগের মাধ্যমে যদি একজন মানুষও জামাত বা নিয়মিত সালাতে অভ্যস্ত হয়ে ওঠেন, তবে তার কল্যাণের অংশীদার আমরা সবাই হব ইনশাআল্লাহ।
+                                    </p>
+                                </div>
+
+                                <!-- Signature Lines -->
+                                <div class="flex justify-between items-end pt-6 px-2 text-xs font-bold text-black">
+                                    <div class="text-center">
+                                        <div class="w-52 border-t border-dotted border-black pt-1">
+                                            তথ্য সংগ্রহকারীর নাম ও স্বাক্ষর
+                                        </div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-52 border-t border-dotted border-black pt-1">
+                                            এলাকা / মসজিদ দায়িত্বশীলের স্বাক্ষর
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <p class="text-center text-xs text-gray-500 mt-2 lg:hidden">
+                ← ডানে-বামে স্ক্রল করে পুরো A4 পেজটি দেখুন →
+            </p>
+        </div>
+
+        <!-- Bottom Action CTA -->
+        <div class="mt-10 text-center bg-emeraldDeep rounded-3xl p-8 sm:p-10 text-white shadow-xl relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl mx-auto">
+                <h3 class="text-2xl sm:text-3xl font-bold text-white">আপনার মসজিদ ও মহল্লায় আজই শুরু করুন</h3>
+                <p class="text-sm sm:text-base text-creamSoft/90 mt-2">
+                    নিচের বাটনে চাপ দিলেই হাই-কোয়ালিটি A4 প্রিন্টেবল ফাইলটি আপনার ডিভাইসে সেভ হয়ে যাবে।
+                </p>
+                <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+                    <button onclick="generateAndDownloadPDF()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-goldWarm hover:bg-goldLight text-emeraldDark font-bold text-lg shadow-lg transition flex items-center justify-center gap-2.5 cursor-pointer">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>Rijalus Salat Pdf Download করুন</span>
+                    </button>
+                    <button onclick="copyPageLink()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-semibold text-base border border-white/20 transition flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-5 h-5 text-goldLight" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>লিঙ্ক কপি করুন (Share Link)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-emeraldDark text-creamSoft/80 border-t border-goldWarm/20 py-8 px-4">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="font-bold text-white text-base">রিজালুস সালাহ (Rijalus Salah)</p>
+                <p class="text-xs text-creamSoft/70 mt-0.5">সকল মুসলিম ভাই-বোনদের জন্য সম্পূর্ণ বিনামূল্যে উন্মুক্ত দাওয়াতি উদ্যোগ।</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="copyPageLink()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs sm:text-sm text-goldLight font-medium border border-goldWarm/30 transition">
+                    লিঙ্ক কপি করুন (Share Link)
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        // 1. Populate 20 Bengali numbered rows (০১ to ২০) in the A4 preview table
+        const bengaliDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        function toBengaliNumber(num) {
+            return String(num).padStart(2, '0').split('').map(d => bengaliDigits[parseInt(d, 10)]).join('');
+        }
+
+        function initTableRows() {
+            const tbody = document.getElementById('attendance-table-body');
+            let rowsHtml = '';
+            for (let i = 1; i <= 20; i++) {
+                const rowBg = i % 2 === 0 ? 'bg-gray-100/80' : 'bg-white';
+                rowsHtml += `
+                    <tr class="${rowBg}">
+                        <td class="border border-black py-[5.5px] px-2 text-center font-bold">${toBengaliNumber(i)}</td>
+                        <td class="border border-black py-[5.5px] px-2"></td>
+                        <td class="border border-black py-[5.5px] px-2"></td>
+                        <td class="border border-black py-[5.5px] px-2"></td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = rowsHtml;
+        }
+
+        // 2. Live Customizer Updates
+        function updateLivePreview() {
+            const area = document.getElementById('input-area').value.trim();
+            const ward = document.getElementById('input-ward').value.trim();
+            const mosque = document.getElementById('input-mosque').value.trim();
+            const date = document.getElementById('input-date').value.trim();
+
+            document.getElementById('preview-area').textContent = area || '......................................................';
+            document.getElementById('preview-ward').textContent = ward || '......................................';
+            document.getElementById('preview-mosque').textContent = mosque || '..................................................';
+            document.getElementById('preview-date').textContent = date || '......... / ......... / ২০২....';
+        }
+
+        function resetCustomFields() {
+            document.getElementById('input-area').value = '';
+            document.getElementById('input-ward').value = '';
+            document.getElementById('input-mosque').value = '';
+            document.getElementById('input-date').value = '';
+            updateLivePreview();
+            showToast('রিসেট সম্পন্ন', 'ফরমেটটি আবার মূল খালি অবস্থায় ফিরিয়ে আনা হয়েছে।');
+        }
+
+        // 3. Toast Notification Helper
+        let toastTimeout;
+        function showToast(title, message) {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-title').textContent = title;
+            document.getElementById('toast-message').textContent = message;
+
+            banner.classList.remove('-translate-y-32', 'opacity-0');
+            banner.classList.add('translate-y-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.remove('translate-y-0', 'opacity-100');
+                banner.classList.add('-translate-y-32', 'opacity-0');
+            }, 4000);
+        }
+
+        // 4. Client-Side High-Resolution A4 PDF Generation & Instant Download
+        let isGenerating = false;
+        async function generateAndDownloadPDF() {
+            if (isGenerating) return;
+            isGenerating = true;
+
+            const heroBtn = document.getElementById('hero-download-btn');
+            const originalBtnHtml = heroBtn.innerHTML;
+            heroBtn.innerHTML = `
+                <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                </svg>
+                <span>PDF তৈরি হচ্ছে, অপেক্ষা করুন...</span>
+            `;
+
+            showToast('প্রস্তুত হচ্ছে...', 'হাই-রেজোলিউশন A4 প্রিন্টেবল PDF তৈরি করা হচ্ছে।');
+
+            try {
+                // Ensure web fonts are loaded before rendering canvas
+                await document.fonts.ready;
+
+                const sheetElement = document.getElementById('printable-a4-sheet');
+                
+                // Render high-DPI canvas (scale: 3 gives crisp 300-DPI-like print clarity)
+                const canvas = await html2canvas(sheetElement, {
+                    scale: 3,
+                    useCORS: true,
+                    backgroundColor: '#FFFFFF',
+                    logging: false,
+                    width: 794,
+                    height: 1123,
+                    windowWidth: 1200
+                });
+
+                const imgData = canvas.toDataURL('image/png', 1.0);
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4',
+                    compress: true
+                });
+
+                const pdfWidth = pdf.internal.pageSize.getWidth();
+                const pdfHeight = pdf.internal.pageSize.getHeight();
+
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+                pdf.save('Rijalus_Salah_Format_Free.pdf');
+
+                showToast('আলহামদুলিল্লাহ!', 'আপনার ফ্রি PDF (Rijalus_Salah_Format_Free.pdf) ডাউনলোড শুরু হয়েছে...');
+            } catch (error) {
+                console.error('PDF generation failed:', error);
+                showToast('বিকল্প প্রিন্ট মোড', 'সরাসরি প্রিন্ট উইন্ডো ওপেন করা হচ্ছে—সেখান থেকে Save as PDF নির্বাচন করুন।');
+                window.print();
+            } finally {
+                heroBtn.innerHTML = originalBtnHtml;
+                isGenerating = false;
+            }
+        }
+
+        // 5. Direct Browser Print Function
+        function directPrintSheet() {
+            window.print();
+        }
+
+        // 6. Copy Page Link (iFrame-safe fallback using execCommand)
+        function copyPageLink() {
+            const urlToCopy = window.location.href;
+            const tempInput = document.createElement('input');
+            tempInput.value = urlToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                showToast('লিঙ্ক কপি হয়েছে!', 'এখন ফেসবুক কমেন্ট বা মেসেঞ্জারে পেস্ট করে সবার সাথে শেয়ার করুন।');
+            } catch (err) {
+                showToast('শেয়ার করুন', 'ব্রাউজারের অ্যাড্রেস বার থেকে লিঙ্কটি কপি করে শেয়ার করুন।');
+            }
+
+            document.body.removeChild(tempInput);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initTableRows();
+        });
+    </script>
+</body>
+</html>
